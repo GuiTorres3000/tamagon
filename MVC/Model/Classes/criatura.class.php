@@ -126,7 +126,7 @@ class Criatura
             }
 
             $liberadas = Conexao::buscarTodos(
-                'SELECT h.id_habilidade, h.ramo FROM criatura_habilidades ch JOIN habilidades h USING (id_habilidade) WHERE ch.id_criatura = ?',
+                'SELECT h.id_habilidade, h.ramo FROM criatura_habilidades ch JOIN habilidades h ON h.id_habilidade = ch.id_habilidade WHERE ch.id_criatura = ?',
                 [$idCriatura]
             );
             $idsLiberados = array_map('intval', array_column($liberadas, 'id_habilidade'));

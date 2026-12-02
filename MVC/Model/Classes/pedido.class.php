@@ -29,7 +29,7 @@ class Pedido
         }
         $itens = Conexao::buscarTodos(
             'SELECT i.id_item, i.nome, i.icone, i.preco, pi.quantidade, pi.quantidade * i.preco AS subtotal
-             FROM pedido_itens pi JOIN itens i USING (id_item) WHERE pi.id_pedido = ? ORDER BY i.id_item',
+             FROM pedido_itens pi JOIN itens i ON i.id_item = pi.id_item WHERE pi.id_pedido = ? ORDER BY i.id_item',
             [$idPedido]
         );
         return ['itens' => $itens, 'total' => array_sum(array_column($itens, 'subtotal'))];
@@ -38,7 +38,7 @@ class Pedido
     public static function quantidadeNoCarrinho(int $idUsuario): int
     {
         return (int)Conexao::executar(
-            "SELECT COALESCE(SUM(pi.quantidade), 0) FROM pedido_itens pi JOIN pedidos p USING (id_pedido) WHERE p.id_usuario = ? AND p.status = 'aberto'",
+            "SELECT COALESCE(SUM(pi.quantidade), 0) FROM pedido_itens pi JOIN pedidos p ON p.id_pedido = pi.id_pedido WHERE p.id_usuario = ? AND p.status = 'aberto'",
             [$idUsuario]
         )->fetchColumn();
     }
@@ -84,7 +84,7 @@ class Pedido
                 throw ValidacaoException::com('Seu carrinho está vazio.');
             }
 
-            Conexao::executar('UPDATE pedido_itens pi JOIN itens i USING (id_item) SET pi.preco_unit = i.preco WHERE pi.id_pedido = ?', [$idPedido]);
+            Conexao::executar('UPDATE pedido_itens pi JOIN itens i ON i.id_item = pi.id_item SET pi.preco_unit = i.preco WHERE pi.id_pedido = ?', [$idPedido]);
             self::recalcularTotal($idPedido);
             $total = (int)Conexao::executar('SELECT total FROM pedidos WHERE id_pedido = ?', [$idPedido])->fetchColumn();
             if ($moedas < $total) {
@@ -115,7 +115,7 @@ class Pedido
     public static function consumirDoEstoque(int $idUsuario, int $idItem): bool
     {
         $linha = Conexao::buscarUm(
-            "SELECT pi.id_pedido FROM pedido_itens pi JOIN pedidos p USING (id_pedido)
+            "SELECT pi.id_pedido FROM pedido_itens pi JOIN pedidos p ON p.id_pedido = pi.id_pedido
              WHERE p.id_usuario = ? AND p.status = 'pago' AND pi.id_item = ? AND pi.quantidade > pi.usada
              ORDER BY p.id_pedido LIMIT 1 FOR UPDATE",
             [$idUsuario, $idItem]

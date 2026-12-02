@@ -9,7 +9,7 @@ class Habilidade
 
     public static function listarTodos(): array
     {
-        return Conexao::buscarTodos('SELECT h.*, e.nome AS especie FROM habilidades h JOIN especies e USING (id_especie) ORDER BY h.id_especie, h.ramo, h.tier');
+        return Conexao::buscarTodos('SELECT h.*, e.nome AS especie FROM habilidades h JOIN especies e ON e.id_especie = h.id_especie ORDER BY h.id_especie, h.ramo, h.tier');
     }
 
     public static function daEspecie(int $idEspecie): array

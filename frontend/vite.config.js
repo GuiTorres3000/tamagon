@@ -4,5 +4,6 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: './',
+  esbuild: { legalComments: 'none' },
   build: { outDir: '../app', emptyOutDir: true, manifest: true },
 });

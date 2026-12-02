@@ -1,0 +1,8 @@
+config/config.php
+logs/*
+!logs/.htaccess
+uploads/*
+!uploads/.htaccess
+frontend/node_modules/
+*.zip
+ACESSO-LOCAL.txt

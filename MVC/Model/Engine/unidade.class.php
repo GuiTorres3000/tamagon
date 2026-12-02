@@ -1,10 +1,8 @@
 <?php
-// Monta uma unidade de batalha a partir da espécie e das habilidades liberadas. Sem banco, sem sessão.
 class Unidade
 {
-    const BONUS_POR_NIVEL = 0.06; // +6% de vida e ataque por nível acima do 1
+    const BONUS_POR_NIVEL = 0.06;
 
-    // Liberar o primeiro nó de um ramo evolui a criatura para a forma daquele ramo
     public static function formaAtual(array $especie, array $habilidades): array
     {
         $ramo = 0;
@@ -20,9 +18,6 @@ class Unidade
         ];
     }
 
-    /**
-     * $opcoes: nivel, apelido, id_criatura, cuidado (0.7 a 1), bonus_ataque, escala (dificuldade das arenas)
-     */
     public static function montar(string $lado, int $posicao, array $especie, array $habilidades, array $opcoes = []): array
     {
         $nivel = max(1, (int)($opcoes['nivel'] ?? 1));
@@ -88,7 +83,6 @@ class Unidade
         ];
     }
 
-    // Números para as telas de time e detalhe
     public static function atributos(array $especie, array $habilidades, int $nivel): array
     {
         $unidade = self::montar('a', 0, $especie, $habilidades, ['nivel' => $nivel]);

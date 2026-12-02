@@ -1,10 +1,8 @@
 <?php
-// Entrada do site: entrega o HTML inicial do app React com as meta tags (SEO, Open Graph e plágio) da rota pedida.
-// Todo o resto da interface é React; o PHP do projeto é a API em MVC/Controller.
 require __DIR__ . '/MVC/Controller/Base/bootstrap.php';
 
 $enderecoDoSite = rtrim((string)Config::valor('app.url'), '/');
-$pastaDoSite = rtrim((string)parse_url($enderecoDoSite, PHP_URL_PATH), '/') . '/';   // "/" ou "/tamagon/"
+$pastaDoSite = rtrim((string)parse_url($enderecoDoSite, PHP_URL_PATH), '/') . '/';
 $caminhoPedido = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $rota = '/' . ltrim(substr($caminhoPedido, strlen($pastaDoSite) - 1), '/');
 $rota = $rota === '/' ? '/' : rtrim($rota, '/');
@@ -29,13 +27,11 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
   <meta name="robots" content="<?= $meta['indexar'] ? 'index, follow' : 'noindex, nofollow' ?>">
   <link rel="canonical" href="<?= $texto($enderecoDoSite . $rota) ?>">
 
-  <!-- Autoria e originalidade -->
   <meta name="author" content="Tamagon">
   <meta name="copyright" content="© <?= date('Y') ?> Tamagon. Código, textos e ilustrações originais.">
   <meta name="plagiarism" content="Conteúdo original. Política de plágio em <?= $texto($enderecoDoSite) ?>/termos#plagio">
   <meta name="original-source" content="<?= $texto($enderecoDoSite) ?>/">
 
-  <!-- Open Graph e redes sociais -->
   <meta property="og:site_name" content="Tamagon">
   <meta property="og:type" content="<?= $texto($meta['tipo']) ?>">
   <meta property="og:title" content="<?= $texto($meta['titulo']) ?>">

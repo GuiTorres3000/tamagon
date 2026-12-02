@@ -1,6 +1,3 @@
-// Um único WebGLRenderer para todas as criaturas da tela. Cada card tem um <canvas> 2D comum;
-// o palco renderiza a criatura numa região do canvas WebGL e copia para o card. Assim a página
-// não estoura o limite de contextos WebGL do navegador, mesmo com muitas criaturas.
 import * as THREE from 'three';
 import { criarModelo, descartar } from './modelos.js';
 
@@ -71,7 +68,6 @@ export class Vista {
       if (a.tipo === 'vitoria') { y += Math.abs(Math.sin(p * Math.PI * 3)) * 0.28; }
       if (p >= 1) this.acaoAtual = null;
     }
-    // queda ao desmaiar (e volta suave se reviver)
     this.queda += ((this.desmaiado ? 1 : 0) - this.queda) * 0.12;
     c.position.set(x, y - this.queda * 0.18, z);
     c.rotation.set(0, rotY * (1 - this.queda), this.queda * 1.35);
@@ -120,12 +116,11 @@ class Palco {
     requestAnimationFrame(this.loop);
     if (document.hidden || !this.vistas.size) return;
     const tempo = this.relogio.getElapsedTime();
-    if (tempo - this.ultimo < 1 / 40) return; // ~40 quadros por segundo bastam e economizam bateria
+    if (tempo - this.ultimo < 1 / 40) return;
     this.ultimo = tempo;
     for (const vista of this.vistas) if (vista.visivel) this.desenhar(vista, tempo);
   }
 
-  // Renderiza a criatura no canto do canvas WebGL e copia esse pedaço para o canvas do cartão
   desenhar(vista, tempo) {
     const largura = Math.round(vista.canvas.clientWidth * this.dpr);
     const altura = Math.round(vista.canvas.clientHeight * this.dpr);

@@ -1,6 +1,4 @@
 <?php
-// Arenas contra treinadores simulados.
-// Cada criatura do treinador: [espécie, ramo (0 = sem evolução), quantos nós do ramo, nível]
 class Arenas
 {
     const LISTA = [
@@ -24,7 +22,6 @@ class Arenas
         return ['moedas' => 15 + 5 * $numeroDaArena, 'xp' => 25 + 5 * $numeroDaArena];
     }
 
-    // Assinatura + os primeiros nós do ramo escolhido
     public static function habilidadesDoTreinador(array $habilidadesDaEspecie, int $ramo, int $nosDoRamo): array
     {
         return array_values(array_filter($habilidadesDaEspecie, fn($habilidade) =>
@@ -45,7 +42,6 @@ class Arenas
         return $unidades;
     }
 
-    // Time sorteado (pela semente) para quando não há outro jogador disponível
     public static function unidadesDoVisitante(int $nivel, int $semente): array
     {
         $especies = Especie::listarTodos();

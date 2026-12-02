@@ -1,4 +1,3 @@
-// Cliente da API PHP. A pasta do site vem do index.php, então funciona na raiz ou numa subpasta.
 const pastaDoSite = document.querySelector('meta[name="pasta-do-site"]')?.content || '/';
 let tokenCsrf = '';
 
@@ -6,7 +5,6 @@ export const PASTA_DO_SITE = pastaDoSite;
 export const caminhoNoSite = (caminho) => pastaDoSite + caminho.replace(/^\//, '');
 export const definirTokenCsrf = (token) => { tokenCsrf = token; };
 
-// Sem corpo = GET. Com corpo (objeto) ou formulário (FormData, para upload) = POST com o token CSRF.
 export async function api(controller, comando, { corpo, formulario, parametros } = {}) {
   const url = new URL(caminhoNoSite(`MVC/Controller/${controller}Controller.class.php`), window.location.origin);
   url.searchParams.set('command', comando);

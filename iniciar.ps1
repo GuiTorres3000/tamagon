@@ -1,6 +1,5 @@
-# Tamagon: sobe tudo localmente no Windows (PowerShell 5.1+).
-# 1) acha PHP e MySQL  2) cria banco, usuário e config na primeira vez  3) cria um admin
-# 4) sobe o servidor PHP  5) abre o site no navegador e o projeto no VS Code
+
+
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $Raiz = $PSScriptRoot
@@ -11,7 +10,6 @@ function Falha($t) { Write-Host "`nNAO DEU: $t" -ForegroundColor Red; exit 1 }
 function GravarUtf8SemBom($caminho, $texto) { [System.IO.File]::WriteAllText($caminho, $texto, (New-Object System.Text.UTF8Encoding $false)) }
 function Aleatorio($n) { -join ((48..57) + (65..90) + (97..122) | Get-Random -Count $n | ForEach-Object { [char]$_ }) }
 
-# ---------- 1. PHP ----------
 Passo 'Procurando o PHP'
 $php = $null
 $cmd = Get-Command php -ErrorAction SilentlyContinue
@@ -31,7 +29,6 @@ $versao = [int](& $php -r 'echo PHP_VERSION_ID;')
 if ($versao -lt 80000) { Falha "Seu PHP e antigo ($versao). Precisa ser 8.0 ou mais novo." }
 Ok "PHP: $php"
 
-# Extensões: liga na linha de comando as que faltarem (não mexe no seu php.ini)
 $modulos = (& $php -m) -join ' '
 $extDir = Join-Path (Split-Path $php) 'ext'
 $extArgs = @()
@@ -45,7 +42,6 @@ if ($extArgs.Count -gt 0) {
     Ok 'Extensoes ligadas para esta execucao.'
 }
 
-# ---------- 2. MySQL ----------
 Passo 'Procurando o MySQL'
 $mysql = $null
 $cmd = Get-Command mysql -ErrorAction SilentlyContinue
@@ -59,7 +55,6 @@ $verMysql = (& $mysql --version) -join ' '
 if ($verMysql -match 'MariaDB') { Write-Host "    Aviso: este cliente e MariaDB ($verMysql). Voce pediu MySQL; funciona, mas o ideal e o MySQL 8." -ForegroundColor Yellow }
 Ok "MySQL: $mysql"
 
-# ---------- 3. Banco, usuário e config (só na primeira vez) ----------
 $config = Join-Path $Raiz 'config\config.php'
 $acesso = Join-Path $Raiz 'ACESSO-LOCAL.txt'
 $porta = 8000
@@ -76,7 +71,7 @@ if (-not $instalar) {
 
 if ($instalar) {
     Passo 'Preparando o banco "tamagon"'
-    # Para automatizar (ex.: Claude Code), defina TAMAGON_MYSQL_ROOT_SENHA antes de rodar; vazio = sem senha
+    
     $senhaRoot = [Environment]::GetEnvironmentVariable('TAMAGON_MYSQL_ROOT_SENHA')
     if ($null -eq $senhaRoot) {
         $seg = Read-Host '    Senha do usuario root do MySQL (Enter se estiver vazia)' -AsSecureString
@@ -101,7 +96,6 @@ if ($instalar) {
 
     $conteudo = @"
 <?php
-// Gerado pelo iniciar.ps1 (ambiente local). Nao versionar.
 return [
     'app'   => ['url' => '$url', 'ambiente' => 'dev'],
     'banco' => ['host' => '127.0.0.1', 'porta' => 3306, 'nome' => 'tamagon', 'usuario' => 'tamagon', 'senha' => '$senhaDb'],
@@ -121,7 +115,6 @@ return [
     GravarUtf8SemBom $acesso "Tamagon local`r`nSite: $url`r`nAdmin: admin@tamagon.local`r`nSenha: $senhaAdmin`r`n"
 }
 
-# ---------- 4. Servidor ----------
 Passo "Subindo o site em $url"
 $argsServidor = @()
 foreach ($a in $extArgs) { $argsServidor += '"' + $a + '"' }
@@ -135,7 +128,6 @@ for ($i = 0; $i -lt 20; $i++) {
 if (-not $noAr) { Falha "O servidor nao respondeu em $url. Veja a janela minimizada do PHP." }
 Ok 'Site no ar. Para parar, feche a janela minimizada do PHP.'
 
-# ---------- 5. Abrir tudo ----------
 Passo 'Abrindo o navegador e o VS Code'
 Start-Process "$url/entrar"
 if (Get-Command code -ErrorAction SilentlyContinue) { & code $Raiz } else { Write-Host '    VS Code nao encontrado no PATH. Abra a pasta manualmente.' -ForegroundColor Yellow }

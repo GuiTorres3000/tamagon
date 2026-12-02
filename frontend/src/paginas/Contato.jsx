@@ -36,7 +36,6 @@ export default function Contato() {
         <Campo rotulo="Mensagem" nome="mensagem" tipo="textarea" rows={6} erro={erros.mensagem} required minLength={10} maxLength={2000}
                ajuda={`${tamanhoDaMensagem} de 2000 caracteres. Mínimo de 10.`} mensagemDeErro="Escreva ao menos 10 caracteres."
                onChange={(evento) => setTamanhoDaMensagem(evento.target.value.length)} />
-        {/* Campo escondido: pessoas não veem, robôs preenchem */}
         <div className="campo-isca" aria-hidden="true"><label htmlFor="site">Não preencha</label><input id="site" name="site" tabIndex={-1} autoComplete="off" /></div>
         <button className="botao" type="submit" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar mensagem'}</button>
       </form>

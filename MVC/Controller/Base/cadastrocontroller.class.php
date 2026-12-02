@@ -1,5 +1,4 @@
 <?php
-// Base dos três cadastros simples do painel admin (espécies, itens, habilidades).
 abstract class CadastroController
 {
     abstract protected function classeDoModelo(): string;

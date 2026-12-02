@@ -20,7 +20,6 @@ function primeiraViva(batalha, lado) {
   return (batalha?.unidades || []).filter((unidade) => unidade.lado === lado && unidade.vida > 0).sort((primeira, segunda) => primeira.posicao - segunda.posicao)[0]?.id || null;
 }
 
-// Prévia do alvo com a mesma regra do servidor: provocação força o alvo; sem escolha, vale a primeira da fila.
 function alvosPrevistos(unidade, ordem, unidades) {
   const habilidade = unidade.habilidades.find((possivel) => String(possivel.id) === String(ordem?.acao));
   const tipo = habilidade ? habilidade.alvo : 'inimigo';
@@ -80,7 +79,6 @@ export default function Batalha() {
 
   const nomes = useMemo(() => Object.fromEntries((batalha?.unidades || []).map((unidade) => [unidade.id, unidade.nome + (unidade.lado === 'b' ? ' (rival)' : '')])), [batalha]);
 
-  // Posição de cada cartão dentro do palco, para desenhar as setas por cima
   const medir = useCallback(() => {
     if (!palcoRef.current) return;
     const palco = palcoRef.current.getBoundingClientRect();
@@ -113,7 +111,6 @@ export default function Batalha() {
     setOrdens((atuais) => ({ ...atuais, [idUnidade]: { ...atuais[idUnidade], [campo]: valor, ...(campo === 'acao' ? { alvo: '' } : {}) } }));
   }
 
-  // Clique: cartão meu = seleciona e mostra a seta; cartão rival = vira o alvo da selecionada
   function clicarNoCartao(unidade) {
     if (animando || terminou || unidade.vida <= 0) return;
     if (unidade.lado === 'a') setSelecionada(unidade.id);
@@ -137,7 +134,6 @@ export default function Batalha() {
       return;
     }
 
-    // Reproduz cada ação do turno com uma pausa, na ordem em que aconteceram no servidor
     setRegistro((linhas) => [...linhas, { chave: 'turno' + novaBatalha.turno, turno: novaBatalha.turno }]);
     for (const [indice, evento] of novaBatalha.eventos.entries()) {
       const chave = novaBatalha.turno + '-' + indice;
@@ -191,7 +187,6 @@ export default function Batalha() {
     }
   }
 
-  // ---------- setas sobre o palco ----------
   function seta(deId, paraId, classe, chave) {
     const origem = posicoes.cartoes[deId];
     const destino = posicoes.cartoes[paraId];
@@ -217,7 +212,6 @@ export default function Batalha() {
     setas = previsao.ids.map((id, indice) => seta(unidadeSelecionada.id, id, classe, 'previsao' + indice));
   }
 
-  // ---------- cartão de cada criatura ----------
   function cartao(unidade) {
     const ehMinha = unidade.lado === 'a';
     const numero = numerosFlutuantes[unidade.id];

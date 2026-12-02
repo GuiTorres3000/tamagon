@@ -5,7 +5,6 @@ import useTitulo from '../componentes/useTitulo.js';
 import { Aviso, Campo, dadosDoFormulario, useFormulario } from '../componentes/Formulario.jsx';
 import Icone from '../componentes/Icone.jsx';
 
-// Só aceita voltar para caminhos internos (evita redirecionar para outro site)
 export const destinoSeguro = (destino) => (destino && /^\/(?!\/)/.test(destino) ? destino : '/time');
 
 export default function Entrar() {

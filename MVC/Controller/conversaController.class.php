@@ -1,13 +1,10 @@
 <?php
 require __DIR__ . '/Base/bootstrap.php';
 
-// Chat com a criatura (recurso com LLM). Cada criatura tem a personalidade da espécie,
-// reage à fome e ao cansaço e lembra da conversa, que fica salva na tabela mensagens.
-// Para a LLM vão só a conversa e os dados da criatura. Nunca nome real, e-mail ou dados de conta.
 class ConversaController
 {
     const MENSAGENS_NA_TELA = 60;
-    const MENSAGENS_DE_MEMORIA = 30; // quantas das últimas mensagens a IA recebe a cada resposta
+    const MENSAGENS_DE_MEMORIA = 30;
 
     public function executar(string $comando): void
     {
@@ -51,7 +48,7 @@ class ConversaController
         $resposta = trim(preg_replace('/\s+/u', ' ', $resposta));
         $mensagemDaCriatura = Mensagem::adicionar($idCriatura, 'criatura', $resposta, $fonte);
 
-        Log::registrar("conversa com a criatura $idCriatura (resposta: $fonte)"); // o conteúdo da conversa não vai para o log
+        Log::registrar("conversa com a criatura $idCriatura (resposta: $fonte)");
         Resposta::sucesso(['mensagens' => [$mensagemDoDono, $mensagemDaCriatura]]);
     }
 
@@ -65,7 +62,6 @@ class ConversaController
         Resposta::sucesso(['mensagens' => []]);
     }
 
-    // Só o dono conversa com a própria criatura
     private function criaturaDoUsuario(int $idCriatura, int $idDoUsuario): int
     {
         if ($idCriatura < 1 || !Criatura::buscarDoUsuario($idCriatura, $idDoUsuario)) {
@@ -80,7 +76,6 @@ class ConversaController
         return max(1, (int)floor((time() - $criadaEm) / 86400) + 1);
     }
 
-    // Formato do Gemini: dono = "user", criatura = "model". A conversa precisa começar pelo usuário.
     private function paraALlm(array $mensagens): array
     {
         while ($mensagens && $mensagens[0]['autor'] !== 'dono') {

@@ -6,7 +6,6 @@ import useTitulo from '../componentes/useTitulo.js';
 import { TIPOS_DE_ITEM } from './constantes.js';
 import Icone, { IconeDoItem } from '../componentes/Icone.jsx';
 
-// Listagem pública 2: itens, com busca e filtro. "Comprar" coloca no carrinho e leva até ele.
 export default function Loja() {
   useTitulo('Loja');
   const { usuario, atualizarSessao } = useSessao();

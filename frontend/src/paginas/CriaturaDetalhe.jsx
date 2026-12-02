@@ -20,10 +20,9 @@ export default function CriaturaDetalhe() {
       .catch((erro) => setAviso({ tipo: 'erro', texto: erro.message }));
   }, [id]);
 
-  // Vindo do botão "Conversar" (link com #conversa), desce direto até o chat
   useEffect(() => {
     if (criatura && local.hash === '#conversa') document.getElementById('conversa')?.scrollIntoView({ block: 'start' });
-  }, [criatura?.id_criatura, local.hash]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [criatura?.id_criatura, local.hash]);
 
   if (!criatura) return <p className="carregando">{aviso?.texto || 'Carregando…'}</p>;
 

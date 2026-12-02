@@ -5,7 +5,6 @@ import { useSessao } from '../sessao.jsx';
 import useTitulo from '../componentes/useTitulo.js';
 import Icone, { IconeDoItem } from '../componentes/Icone.jsx';
 
-// Carrinho: pedidos x itens (n..n). Preço sempre o do catálogo; quem calcula o total é o servidor.
 export default function Carrinho() {
   useTitulo('Carrinho');
   const { atualizarSessao } = useSessao();

@@ -1,0 +1,12 @@
+config/config.php
+ACESSO-LOCAL.txt
+.env*
+logs/*.log
+uploads/*
+!uploads/.htaccess
+frontend/
+dev/
+install/
+iniciar.ps1
+INICIAR.bat
+*.zip

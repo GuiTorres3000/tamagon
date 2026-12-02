@@ -5,7 +5,6 @@ import { Aviso, Campo, dadosDoFormulario, useFormulario } from '../componentes/F
 import { PAPEIS, TIPOS_DE_ITEM } from './constantes.js';
 import Icone from '../componentes/Icone.jsx';
 
-// Os três cadastros simples. Cada campo: [nome, rótulo, tipo, atributos de validação]
 const CADASTROS = {
   especies: {
     titulo: 'Espécies', controller: 'especie', chave: 'id_especie', colunas: ['nome', 'papel', 'vida_base', 'ataque_base', 'velocidade_base', 'preco_adocao'],
@@ -70,7 +69,7 @@ export default function Admin() {
   const [aba, setAba] = useState('especies');
   const [registros, setRegistros] = useState([]);
   const [especies, setEspecies] = useState([]);
-  const [editando, setEditando] = useState(undefined); // undefined = fechado, null = novo, objeto = edição
+  const [editando, setEditando] = useState(undefined);
   const [aviso, setAviso] = useState(null);
   const cadastro = CADASTROS[aba];
 

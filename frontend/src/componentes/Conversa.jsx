@@ -4,8 +4,6 @@ import Icone from './Icone.jsx';
 
 const SUGESTOES = ['Oi! Tudo bem?', 'Tá com fome?', 'Vamos brincar?', 'Eu gosto muito de você!', 'O que você fez hoje?'];
 
-// Chat com a criatura. A conversa fica salva no servidor, então ela lembra do que vocês falaram.
-// "aoResponder" avisa a página quando a criatura fala (para animar o retrato).
 export default function Conversa({ criatura, aoResponder }) {
   const [mensagens, setMensagens] = useState(null);
   const [texto, setTexto] = useState('');
@@ -21,7 +19,6 @@ export default function Conversa({ criatura, aoResponder }) {
       .catch((falha) => { setMensagens([]); setErro(falha.message); });
   }, [criatura.id_criatura]);
 
-  // Rola para a última mensagem só dentro da caixa do chat
   useEffect(() => {
     const caixa = fimDaConversa.current?.parentElement;
     if (caixa) caixa.scrollTop = caixa.scrollHeight;
@@ -33,7 +30,6 @@ export default function Conversa({ criatura, aoResponder }) {
     setErro(null);
     setTexto('');
     setPensando(true);
-    // Mostra a mensagem do dono na hora; troca pela versão salva quando o servidor responder
     const provisoria = { id_mensagem: 'enviando', autor: 'dono', texto: mensagem };
     setMensagens((atuais) => [...atuais, provisoria]);
     try {

@@ -1,6 +1,4 @@
 <?php
-// Ponto de partida de toda requisição: carrega as classes, inicia a sessão,
-// trata erros e grava uma linha de log no fim.
 
 define('RAIZ_DO_PROJETO', realpath(__DIR__ . '/../../..'));
 require_once RAIZ_DO_PROJETO . '/MVC/Model/autoload.php';
@@ -12,7 +10,9 @@ set_exception_handler(function (Throwable $erro) {
     if ($erro instanceof ValidacaoException) {
         Resposta::erro(422, $erro->getMessage(), ['erros' => $erro->erros]);
     }
-    Log::registrar('ERRO ' . get_class($erro) . ': ' . $erro->getMessage() . ' (' . basename($erro->getFile()) . ':' . $erro->getLine() . ')');
+    $descricao = 'ERRO ' . get_class($erro) . ': ' . $erro->getMessage() . ' (' . basename($erro->getFile()) . ':' . $erro->getLine() . ')';
+    error_log('Tamagon ' . $descricao);
+    Log::registrar($descricao);
     Resposta::erro(500, 'Erro interno. Tente novamente em instantes.');
 });
 

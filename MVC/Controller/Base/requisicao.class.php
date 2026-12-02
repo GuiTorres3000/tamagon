@@ -1,5 +1,4 @@
 <?php
-// Leitura da requisição: comando da URL e dados do corpo (JSON do React ou formulário com arquivo).
 class Requisicao
 {
     public static function comando(): string

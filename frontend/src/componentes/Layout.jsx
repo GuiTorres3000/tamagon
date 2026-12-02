@@ -4,7 +4,6 @@ import { api, caminhoNoSite } from '../api.js';
 import { useSessao } from '../sessao.jsx';
 import Icone from './Icone.jsx';
 
-// Um "botão" do menu: ícone em cima, nome embaixo (como os ícones da tela de um bichinho virtual).
 function Atalho({ para, icone, texto, fim = false, children }) {
   return (
     <NavLink to={para} end={fim} className="atalho">

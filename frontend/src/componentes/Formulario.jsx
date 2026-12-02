@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-// Validação no navegador (atributos HTML + confirmação de campo) e exibição dos erros devolvidos pelo PHP.
 export function useFormulario(enviar) {
   const [erros, setErros] = useState({});
   const [aviso, setAviso] = useState(null);
@@ -37,7 +36,6 @@ export function useFormulario(enviar) {
   return { aoEnviar, erros, aviso, setAviso, enviando };
 }
 
-// Transforma os campos do formulário num objeto { nome: valor }
 export const dadosDoFormulario = (formulario) => Object.fromEntries(new FormData(formulario));
 
 export function Aviso({ aviso }) {
@@ -45,7 +43,6 @@ export function Aviso({ aviso }) {
   return <p className={'aviso aviso-' + aviso.tipo} role={aviso.tipo === 'erro' ? 'alert' : 'status'}>{aviso.texto}</p>;
 }
 
-// Campo com rótulo, ajuda e erro. "mensagemDeErro" é o texto mostrado quando a validação do navegador falha.
 export function Campo({ rotulo, nome, erro, ajuda, mensagemDeErro, igualA, tipo = 'text', children, ...atributos }) {
   const id = 'campo-' + nome;
   const propriedades = {

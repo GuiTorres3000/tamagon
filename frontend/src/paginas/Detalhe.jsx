@@ -10,7 +10,6 @@ import { IconeDoItem } from '../componentes/Icone.jsx';
 const EFEITOS = { dano: 'Dano', cura: 'Cura', escudo: 'Escudo', provocar: 'Provocar', veneno: 'Tontura' };
 const ALVOS = { inimigo: 'um inimigo', todos_inimigos: 'todos os inimigos', aliado: 'um aliado', todos_aliados: 'todos os aliados', si: 'si mesma' };
 
-// Detalhe de 1 registro de qualquer tipo, com um único endpoint: catalogo?command=detalhe&tipo=...&id=...
 export default function Detalhe() {
   const { tipo, id } = useParams();
   const [dados, setDados] = useState(null);

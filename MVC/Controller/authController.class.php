@@ -17,7 +17,6 @@ class AuthController
         };
     }
 
-    // Quem está logado + token CSRF para o React
     private function sessao(): void
     {
         $idDoUsuario = Sessao::idDoUsuario();
@@ -58,7 +57,6 @@ class AuthController
             Log::registrar("login bloqueado do usuário {$usuario['id_usuario']}");
             Resposta::erro(429, 'Muitas tentativas. Tente novamente em alguns minutos.');
         }
-        // Mesmo sem usuário, roda um hash para o tempo de resposta não revelar se o e-mail existe
         $hashParaConferir = $usuario['senha_hash'] ?? password_hash(random_bytes(8), PASSWORD_DEFAULT);
         if (!password_verify($dados['senha'], $hashParaConferir) || !$usuario) {
             if ($usuario) {
@@ -85,7 +83,6 @@ class AuthController
         Resposta::sucesso();
     }
 
-    // A resposta é sempre a mesma, exista o e-mail ou não
     private function esqueciSenha(): void
     {
         Sessao::exigirEscrita();

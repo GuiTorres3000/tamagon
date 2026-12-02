@@ -10,7 +10,6 @@ class Criatura
         return $nivel * 30;
     }
 
-    // Cria a criatura já com a habilidade de assinatura (ramo 0) liberada
     public static function criar(int $idUsuario, array $especie, string $apelido, bool $noTime, int $ordemNoTime): int
     {
         Conexao::executar(
@@ -30,7 +29,6 @@ class Criatura
         return Conexao::buscarUm('SELECT * FROM criaturas WHERE id_criatura = ? AND id_usuario = ?', [$idCriatura, $idUsuario]);
     }
 
-    // Criaturas do usuário com a espécie e as habilidades liberadas de cada uma
     public static function carregarDoUsuario(int $idUsuario, bool $somenteTime = false): array
     {
         $sql = 'SELECT * FROM criaturas WHERE id_usuario = ?' . ($somenteTime ? ' AND no_time = 1' : '') . ' ORDER BY no_time DESC, ordem_time, id_criatura';
@@ -110,13 +108,11 @@ class Criatura
         ];
     }
 
-    // Fome e energia (só valem nas arenas): de 0.7 (esgotada) a 1.0 (bem cuidada)
     public static function fatorDeCuidado(array $criatura): float
     {
         return 0.7 + 0.3 * (((int)$criatura['fome'] + (int)$criatura['energia']) / 200);
     }
 
-    // Libera uma habilidade da árvore. Os ramos 1 e 2 são excludentes.
     public static function evoluir(int $idCriatura, int $idUsuario, int $idHabilidade): void
     {
         Conexao::emTransacao(function () use ($idCriatura, $idUsuario, $idHabilidade) {
@@ -154,7 +150,6 @@ class Criatura
         });
     }
 
-    // Soma experiência e sobe de nível (1 ponto de evolução por nível). Use dentro de uma transação.
     public static function ganharExperiencia(int $idCriatura, int $experiencia): int
     {
         $criatura = Conexao::buscarUm('SELECT nivel, xp, pontos FROM criaturas WHERE id_criatura = ? FOR UPDATE', [$idCriatura]);
@@ -176,7 +171,6 @@ class Criatura
         return $niveisGanhos;
     }
 
-    // Define quem vai para o time, na ordem recebida. O resto fica na reserva.
     public static function definirTime(int $idUsuario, array $idsDasCriaturas): void
     {
         $idsDasCriaturas = array_values(array_unique(array_map('intval', $idsDasCriaturas)));
@@ -224,7 +218,6 @@ class Criatura
         Conexao::executar('UPDATE criaturas SET apelido = ? WHERE id_criatura = ? AND id_usuario = ?', [$apelido, $idCriatura, $idUsuario]);
     }
 
-    // Usa um item do estoque numa criatura (fome, energia e bônus de ataque)
     public static function usarItem(int $idCriatura, int $idUsuario, int $idItem): void
     {
         $criatura = self::buscarDoUsuario($idCriatura, $idUsuario);

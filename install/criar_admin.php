@@ -1,6 +1,4 @@
 <?php
-// Cria (ou promove) um administrador. Só roda no terminal.
-// Uso: php install/criar_admin.php "Seu Nome" voce@email.com   (a senha é pedida, ou vem de TAMAGON_ADMIN_SENHA)
 if (PHP_SAPI !== 'cli') {
     exit('Somente pelo terminal.');
 }

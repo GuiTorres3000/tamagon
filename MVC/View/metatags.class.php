@@ -1,6 +1,4 @@
 <?php
-// Título, descrição e imagem de cada rota do React. O index.php escreve isso no HTML inicial,
-// então buscadores e prévias de link (WhatsApp, redes sociais) enxergam as tags sem rodar JavaScript.
 class MetaTags
 {
     const DESCRICAO_PADRAO = 'Cuide de criaturas fofas, evolua cada uma em dois caminhos e vença batalhas por turnos com um time de 3.';

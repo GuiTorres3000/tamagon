@@ -1,14 +1,11 @@
 <?php
-// Simulação de equilíbrio (CLI): o "jogador" usa a mesma IA dos bots, com a progressão esperada.
-// Uso: php dev/simular.php [tentativas]
 require __DIR__ . '/../MVC/Controller/Base/bootstrap.php';
 $n = (int)($argv[1] ?? 300);
-$modo = $argv[2] ?? 'bot'; // 'bot' = mesma IA dos bots; 'basico' = só ataque básico (jogador sem estratégia)
+$modo = $argv[2] ?? 'bot';
 $especies = array_values(Especie::todasPorId());
 $habs = Habilidade::todasPorEspecie();
-// nível esperado ao entrar em cada arena (vencendo 1 vez cada, sem farmar)
 $nivelEntrada = [1 => 1, 2 => 2, 3 => 2, 4 => 3, 5 => 3, 6 => 4, 7 => 4, 8 => 5];
-$tiersDoNivel = fn($lvl) => [0, 0, 1, 2, 2, 3][$lvl] ?? 3; // pontos = nível-1 (t1=1, t2=1, t3=2)
+$tiersDoNivel = fn($lvl) => [0, 0, 1, 2, 2, 3][$lvl] ?? 3;
 $tiersDoNivel = function ($lvl) { $p = $lvl - 1; return $p >= 4 ? 3 : ($p >= 2 ? 2 : ($p >= 1 ? 1 : 0)); };
 
 echo "modo do jogador: $modo\n";

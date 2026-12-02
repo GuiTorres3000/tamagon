@@ -1,5 +1,4 @@
 <?php
-// Operações básicas de uma tabela. A classe que usa define TABELA, CHAVE_PRIMARIA e COLUNAS.
 trait Crud
 {
     public static function listarTodos(): array
@@ -32,7 +31,6 @@ trait Crud
         return Conexao::executar('DELETE FROM ' . static::TABELA . ' WHERE ' . static::CHAVE_PRIMARIA . ' = ?', [$id])->rowCount() > 0;
     }
 
-    // Nunca deixa um nome de coluna vindo de fora entrar no SQL
     private static function somenteColunasConhecidas(array $dados): array
     {
         return array_intersect_key($dados, array_flip(static::COLUNAS));

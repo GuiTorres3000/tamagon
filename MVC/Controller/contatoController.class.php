@@ -14,7 +14,6 @@ class ContatoController
     {
         Sessao::exigirEscrita();
         $dadosRecebidos = Requisicao::dados();
-        // Campo escondido que só robôs preenchem
         if (!empty($dadosRecebidos['site'])) {
             Log::registrar('contato: robô barrado');
             Resposta::sucesso(['mensagem' => 'Mensagem enviada. Obrigado!']);

@@ -1,5 +1,4 @@
 <?php
-// Respostas JSON da API. Todo método encerra a requisição.
 class Resposta
 {
     public static function sucesso(array $dados = [], int $status = 200): void

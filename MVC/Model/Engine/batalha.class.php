@@ -1,12 +1,9 @@
 <?php
-// Liga o Motor (puro) ao mundo: monta os times do banco, guarda a batalha na sessão
-// e aplica recompensa e cansaço uma única vez no fim.
 class Batalha
 {
     const CANSACO_FOME = 12;
     const CANSACO_ENERGIA = 18;
 
-    // ---------- início ----------
     public static function iniciarNaArena(int $idUsuario, int $numeroDaArena): array
     {
         if (!isset(Arenas::LISTA[$numeroDaArena])) {
@@ -49,7 +46,6 @@ class Batalha
         ]);
     }
 
-    // Fome, energia e bônus de comida só contam nas arenas. Contra pessoas, todos lutam descansados.
     private static function timeDoUsuario(int $idUsuario, string $lado, bool $cuidadoConta): array
     {
         $criaturas = Criatura::carregarDoUsuario($idUsuario, true);
@@ -77,7 +73,6 @@ class Batalha
         return self::paraOCliente($estado);
     }
 
-    // ---------- turno ----------
     public static function jogarTurno(int $idUsuario, array $ordens): array
     {
         $estado = self::batalhaDaSessao($idUsuario);
@@ -109,7 +104,6 @@ class Batalha
         return ($estado && (int)$estado['id_usuario'] === $idUsuario) ? $estado : null;
     }
 
-    // ---------- fim: moedas, experiência e cansaço, numa transação ----------
     private static function aplicarResultado(array $estado, int $idUsuario): array
     {
         return Conexao::emTransacao(function () use ($estado, $idUsuario) {
@@ -117,12 +111,12 @@ class Batalha
             $arenaMaxima = (int)Conexao::executar('SELECT arena_max FROM usuarios WHERE id_usuario = ? FOR UPDATE', [$idUsuario])->fetchColumn();
             $primeiraVitoria = false;
             $moedas = 0;
-            $experiencia = $estado['modo'] === 'arena' ? 8 : 5; // consolação na derrota
+            $experiencia = $estado['modo'] === 'arena' ? 8 : 5;
 
             if ($venceu && $estado['modo'] === 'arena') {
                 $recompensa = Arenas::recompensa($estado['arena']);
                 $primeiraVitoria = $estado['arena'] > $arenaMaxima;
-                $moedas = $primeiraVitoria ? $recompensa['moedas'] : intdiv($recompensa['moedas'], 2); // repetir paga metade
+                $moedas = $primeiraVitoria ? $recompensa['moedas'] : intdiv($recompensa['moedas'], 2);
                 $experiencia = $primeiraVitoria ? $recompensa['xp'] : intdiv($recompensa['xp'], 2);
                 if ($primeiraVitoria) {
                     Conexao::executar('UPDATE usuarios SET arena_max = ? WHERE id_usuario = ?', [$estado['arena'], $idUsuario]);
@@ -153,7 +147,6 @@ class Batalha
         });
     }
 
-    // O que o navegador recebe: sem a semente do sorteio e sem dados internos
     private static function paraOCliente(array $estado): array
     {
         $unidades = [];

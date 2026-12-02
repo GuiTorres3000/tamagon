@@ -1,7 +1,6 @@
 <?php
 require __DIR__ . '/Base/bootstrap.php';
 
-// Dados públicos (sem login): listagens de criaturas e itens e o detalhe de um registro.
 class CatalogoController
 {
     const MODELO_POR_TIPO = ['especie' => 'Especie', 'item' => 'Item', 'habilidade' => 'Habilidade'];
@@ -16,7 +15,6 @@ class CatalogoController
         };
     }
 
-    // Um único endpoint busca qualquer tipo: ?command=detalhe&tipo=especie&id=1
     private function detalhe(): void
     {
         $tipo = (string)($_GET['tipo'] ?? '');

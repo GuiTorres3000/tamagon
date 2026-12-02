@@ -17,7 +17,6 @@ class Habilidade
         return Conexao::buscarTodos('SELECT * FROM habilidades WHERE id_especie = ? ORDER BY ramo, tier, id_habilidade', [$idEspecie]);
     }
 
-    // [id_especie => [habilidades]]
     public static function todasPorEspecie(): array
     {
         $porEspecie = [];

@@ -1,11 +1,8 @@
 <?php
-// Mensagens da conversa entre o dono e uma criatura (tabela mensagens, 1..n com criaturas).
-// Guardar a conversa no banco é o que dá "memória" à criatura.
 class Mensagem
 {
-    const MAXIMO_GUARDADO = 200; // por criatura; as mais antigas saem
+    const MAXIMO_GUARDADO = 200;
 
-    // Últimas mensagens, da mais antiga para a mais nova
     public static function ultimas(int $idCriatura, int $quantidade): array
     {
         $linhas = Conexao::buscarTodos(
@@ -30,7 +27,6 @@ class Mensagem
     {
         Conexao::executar('INSERT INTO mensagens (id_criatura, autor, texto, fonte) VALUES (?, ?, ?, ?)', [$idCriatura, $autor, mb_substr($texto, 0, 600), $fonte]);
         $idNovo = Conexao::ultimoId();
-        // Mantém só as últimas MAXIMO_GUARDADO mensagens desta criatura
         Conexao::executar(
             'DELETE FROM mensagens WHERE id_criatura = ? AND id_mensagem < (
                 SELECT corte FROM (SELECT id_mensagem AS corte FROM mensagens WHERE id_criatura = ? ORDER BY id_mensagem DESC LIMIT 1 OFFSET ' . (self::MAXIMO_GUARDADO - 1) . ') AS ultimas

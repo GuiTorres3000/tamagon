@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, definirTokenCsrf } from './api.js';
 
-// Quem está logado, quantos itens tem no carrinho e o token CSRF. Disponível em qualquer página.
 const ContextoDaSessao = createContext(null);
 
 export function ProvedorDeSessao({ children }) {

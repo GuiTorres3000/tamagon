@@ -1,7 +1,5 @@
-// Ícones em pixel art (12x12), desenhados aqui mesmo: cada letra é um pixel de uma cor.
-// "." é transparente. Para criar um ícone novo, copie um desenho e troque as letras.
 const CORES = {
-  k: '#263026', // contorno
+  k: '#263026',
   w: '#ffffff',
   r: '#EE5A6F',
   p: '#F7A1B5',
@@ -283,8 +281,6 @@ const DESENHOS = {
   ],
 };
 
-// Os itens guardam um emoji no banco (campo "icone"). Na tela, cada emoji vira um ícone em pixel art.
-// Item novo com emoji desconhecido usa o ícone do tipo dele.
 const ICONE_POR_EMOJI = { '🍪': 'biscoito', '🍎': 'maca', '🍲': 'banquete', '💤': 'soneca', '🍵': 'cha', '🛏': 'cama' };
 const ICONE_POR_TIPO = { comida: 'biscoito', descanso: 'soneca' };
 

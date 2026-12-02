@@ -1,10 +1,6 @@
 <?php
-// Cliente da LLM (Google Gemini, API generateContent). Sem chave ou com falha, devolve null
-// e quem chamou usa uma resposta local de reserva.
 class Llm
 {
-    // $mensagens: [['papel' => 'user'|'model', 'texto' => '...'], ...], da mais antiga para a mais nova.
-    // É o histórico da conversa: é assim que o modelo "lembra" do que já foi dito.
     public static function conversar(string $instrucoes, array $mensagens): ?string
     {
         $chave = (string)Config::valor('llm.chave', '');
@@ -23,7 +19,7 @@ class Llm
         curl_setopt_array($conexao, [
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => $corpo,
-            CURLOPT_HTTPHEADER     => ['Content-Type: application/json', 'x-goog-api-key: ' . $chave], // chave no cabeçalho, nunca na URL
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json', 'x-goog-api-key: ' . $chave],
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 15,

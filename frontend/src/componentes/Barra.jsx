@@ -1,4 +1,3 @@
-// Barra horizontal (vida, fome, energia, experiência). "extra" desenha o escudo depois da vida.
 export default function Barra({ valor, maximo, tipo = 'vida', rotulo, extra = 0 }) {
   const porcentagem = maximo > 0 ? Math.max(0, Math.min(100, (valor / maximo) * 100)) : 0;
   const porcentagemExtra = maximo > 0 ? Math.max(0, Math.min(100 - porcentagem, (extra / maximo) * 100)) : 0;

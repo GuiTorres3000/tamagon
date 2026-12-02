@@ -5,7 +5,6 @@ import useTitulo from '../componentes/useTitulo.js';
 import { PAPEIS, imagemDaEvolucao } from './constantes.js';
 import Icone from '../componentes/Icone.jsx';
 
-// Listagem pública 1: espécies, com filtro por papel
 export default function Criaturas() {
   useTitulo('Criaturas');
   const [especies, setEspecies] = useState(null);

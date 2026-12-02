@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { criarModelo, MODELOS } from './3d/modelos.js';
 import { prepararCena, enquadrar } from './3d/palco.js';
 
-// ?k=modelo -> um canvas 512x512 transparente | sem k -> grade com todos (revisão)
 const params = new URLSearchParams(location.search);
 const chave = params.get('k');
 const tam = chave ? 512 : 200;

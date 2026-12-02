@@ -5,14 +5,13 @@ class Usuario
     const TENTATIVAS_ANTES_DO_BLOQUEIO = 5;
     const MINUTOS_DE_BLOQUEIO = 5;
 
-    // Só o que pode ir para o navegador (nunca hash de senha ou token)
     public static function dadosPublicos(array $usuario): array
     {
         return [
             'id_usuario'  => (int)$usuario['id_usuario'],
             'nome'        => $usuario['nome'],
             'email'       => $usuario['email'],
-            'foto'        => $usuario['foto'] ? 'uploads/' . $usuario['foto'] : null,
+            'foto'        => self::enderecoDaFoto($usuario['foto']),
             'papel'       => $usuario['papel'],
             'moedas'      => (int)$usuario['moedas'],
             'arena_max'   => (int)$usuario['arena_max'],
@@ -35,7 +34,6 @@ class Usuario
         return Conexao::buscarUm('SELECT * FROM usuarios WHERE codigo_time = ?', [strtoupper($codigo)]);
     }
 
-    // Cria a conta e o kit inicial (uma criatura de cada espécie, itens e moedas) numa transação só
     public static function cadastrar(string $nome, string $email, string $senha): int
     {
         if (self::buscarPorEmail($email)) {
@@ -57,7 +55,6 @@ class Usuario
         });
     }
 
-    // Código de 8 caracteres sem letras parecidas (sem O/0, I/1)
     private static function novoCodigoDeTime(): string
     {
         $letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -75,12 +72,34 @@ class Usuario
         Conexao::executar('UPDATE usuarios SET nome = ? WHERE id_usuario = ?', [$nome, $idUsuario]);
     }
 
-    // Retorna o nome do arquivo da foto anterior (para apagar)
     public static function atualizarFoto(int $idUsuario, string $arquivo): ?string
     {
         $fotoAnterior = self::buscarPorId($idUsuario)['foto'] ?? null;
-        Conexao::executar('UPDATE usuarios SET foto = ? WHERE id_usuario = ?', [$arquivo, $idUsuario]);
+        Conexao::executar('UPDATE usuarios SET foto = ?, foto_dados = NULL, foto_tipo = NULL WHERE id_usuario = ?', [$arquivo, $idUsuario]);
         return $fotoAnterior;
+    }
+
+    public static function atualizarFotoNoBanco(int $idUsuario, string $conteudo, string $tipo): void
+    {
+        Conexao::executar(
+            'UPDATE usuarios SET foto = ?, foto_dados = ?, foto_tipo = ? WHERE id_usuario = ?',
+            ['banco-' . bin2hex(random_bytes(6)), $conteudo, $tipo, $idUsuario]
+        );
+    }
+
+    public static function fotoNoBanco(int $idUsuario): ?array
+    {
+        return Conexao::buscarUm('SELECT foto_dados, foto_tipo FROM usuarios WHERE id_usuario = ? AND foto_dados IS NOT NULL', [$idUsuario]);
+    }
+
+    private static function enderecoDaFoto(?string $foto): ?string
+    {
+        if (!$foto) {
+            return null;
+        }
+        return str_starts_with($foto, 'banco-')
+            ? 'MVC/Controller/usuarioController.class.php?command=foto&v=' . $foto
+            : 'uploads/' . $foto;
     }
 
     public static function adicionarMoedas(int $idUsuario, int $moedas): void
@@ -88,7 +107,6 @@ class Usuario
         Conexao::executar('UPDATE usuarios SET moedas = moedas + ? WHERE id_usuario = ?', [$moedas, $idUsuario]);
     }
 
-    // ---------- proteção contra força bruta ----------
     public static function estaBloqueado(array $usuario): bool
     {
         return (bool)Conexao::buscarUm('SELECT 1 FROM usuarios WHERE id_usuario = ? AND bloqueado_ate > NOW()', [$usuario['id_usuario']]);
@@ -96,7 +114,6 @@ class Usuario
 
     public static function registrarFalhaDeLogin(int $idUsuario): void
     {
-        // MySQL avalia da esquerda para a direita: "tentativas" já vem somado na segunda atribuição
         Conexao::executar(
             'UPDATE usuarios SET tentativas = tentativas + 1,
                 bloqueado_ate = IF(tentativas >= ?, DATE_ADD(NOW(), INTERVAL ? MINUTE), bloqueado_ate)
@@ -115,7 +132,6 @@ class Usuario
         Conexao::executar('UPDATE usuarios SET senha_hash = ? WHERE id_usuario = ?', [password_hash($senha, PASSWORD_DEFAULT), $idUsuario]);
     }
 
-    // ---------- recuperação de senha: o banco guarda só o hash do token ----------
     public static function criarTokenDeRedefinicao(int $idUsuario): string
     {
         $token = bin2hex(random_bytes(32));
@@ -147,7 +163,6 @@ class Usuario
         return true;
     }
 
-    // Outro jogador que já montou um time (modo "desconhecido")
     public static function sortearOutroJogadorComTime(int $idUsuarioAtual): ?array
     {
         return Conexao::buscarUm(

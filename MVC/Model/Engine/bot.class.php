@@ -1,5 +1,4 @@
 <?php
-// IA dos treinadores simulados. Gera ordens no mesmo formato do jogador; o Motor valida igual.
 class Bot
 {
     public static function decidir(array &$estado, string $lado): array
@@ -35,7 +34,6 @@ class Bot
         return null;
     }
 
-    // 75% de chance de usar a habilidade ofensiva mais forte que estiver pronta
     private static function atacarComHabilidade(array &$estado, array $prontas, array $aliadas, array $rivais): ?array
     {
         $alguemProvocando = (bool)array_filter($aliadas, fn($aliada) => $aliada['provocando'] > 0);
@@ -65,7 +63,6 @@ class Bot
         return $unidades[0];
     }
 
-    // Prefere quem ainda não está envenenado; entre essas, a de mais vida
     private static function melhorAlvoParaVeneno(array $unidades): ?string
     {
         usort($unidades, fn($primeira, $segunda) => [$primeira['veneno'] !== null, -$primeira['vida']] <=> [$segunda['veneno'] !== null, -$segunda['vida']]);

@@ -1,6 +1,4 @@
 <?php
-// Validação no servidor. Cada campo recebe regras separadas por "|":
-//   obrigatorio | texto:min:max | email | inteiro:min:max | decimal:min:max | opcoes:a,b,c | senha | cor | slug | imagem | codigo
 class Validador
 {
     public static function validar(array $dados, array $regrasPorCampo): array
@@ -95,6 +93,6 @@ class Validador
             case 'codigo':
                 return preg_match('/^[A-Z0-9]{8}$/', strtoupper((string)$valor)) ? null : 'O código tem 8 letras ou números.';
         }
-        return null; // "obrigatorio" e regras desconhecidas não geram erro aqui
+        return null;
     }
 }

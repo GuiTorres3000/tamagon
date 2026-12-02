@@ -1,7 +1,6 @@
 <?php
 require __DIR__ . '/Base/bootstrap.php';
 
-// Parte "Tamagotchi": usar comida e descanso do estoque. Sem relógio: só ações do jogador.
 class CuidadoController
 {
     public function executar(string $comando): void

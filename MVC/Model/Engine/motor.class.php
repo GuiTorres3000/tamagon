@@ -1,13 +1,10 @@
 <?php
-// Motor de batalha PURO e determinístico: não lê banco, sessão nem relógio.
-// resolverTurno(estado, ordens do jogador) devolve o novo estado. O sorteio usa uma semente guardada no próprio estado.
 class Motor
 {
     const TURNOS_MAXIMOS = 20;
     const DURACAO_DO_VENENO = 3;
     const DURACAO_DA_PROVOCACAO = 2;
 
-    // ---------- sorteio (xorshift de 32 bits) ----------
     public static function sortear(array &$estado): float
     {
         $numero = $estado['semente'] ?: 2463534242;
@@ -34,7 +31,6 @@ class Motor
         ];
     }
 
-    // ---------- consultas ----------
     public static function vivas(array $estado, string $lado): array
     {
         $vivas = array_filter($estado['unidades'], fn($unidade) => $unidade['lado'] === $lado && $unidade['vida'] > 0);
@@ -62,7 +58,6 @@ class Motor
         return null;
     }
 
-    // ---------- validação das ordens (vale igual para jogador e bot) ----------
     private static function validarOrdem(array $estado, array $unidade, ?array $ordem): array
     {
         $acao = $ordem['acao'] ?? 'basico';
@@ -94,7 +89,6 @@ class Motor
         return ['id_unidade' => $unidade['id'], 'habilidade' => $habilidade, 'alvo' => $idDoAlvo];
     }
 
-    // ---------- turno ----------
     public static function resolverTurno(array $estado, array $ordensDoJogador, ?array $ordensDoRival = null): array
     {
         if ($estado['vencedor'] !== null) {
@@ -112,7 +106,6 @@ class Motor
             $ordens[] = self::validarOrdem($estado, $unidade, $ordensDoRival[$unidade['id']] ?? null);
         }
 
-        // Mais rápida age primeiro; empate: jogador antes, depois a posição
         usort($ordens, function ($primeira, $segunda) use ($estado) {
             $unidadeA = $estado['unidades'][$primeira['id_unidade']];
             $unidadeB = $estado['unidades'][$segunda['id_unidade']];
@@ -129,7 +122,6 @@ class Motor
             if ($atacante['vida'] <= 0) {
                 continue;
             }
-            // Se o alvo desmaiou no meio do turno, mira na primeira viva do mesmo lado
             $tipoDeAlvo = $ordem['habilidade']['alvo'] ?? 'inimigo';
             if ($tipoDeAlvo === 'inimigo' || $tipoDeAlvo === 'aliado') {
                 $candidatas = self::vivas($estado, $tipoDeAlvo === 'inimigo' ? self::ladoRival($atacante['lado']) : $atacante['lado']);
@@ -166,12 +158,10 @@ class Motor
         $potencia = $ataqueBasico ? 1.0 : $habilidade['valor'];
         $idDoAlvo = $ordem['alvo'];
 
-        // Provocação: ataque em alvo único vai para quem está provocando
         if ($tipoDeAlvo === 'inimigo') {
             $idDoAlvo = self::idDoProvocador($estado, self::ladoRival($atacante['lado'])) ?? $idDoAlvo;
         }
 
-        // Combo: só na habilidade de assinatura
         $comboAtivado = null;
         if (!$ataqueBasico && $habilidade['assinatura']) {
             $combo = $atacante['combo'];
@@ -231,7 +221,6 @@ class Motor
         }
 
         if (!$ataqueBasico) {
-            // +1 porque o contador cai no fim deste mesmo turno: recarga 1 = fica 1 turno indisponível
             $estado['unidades'][$atacante['id']]['recargas'][$habilidade['id']] = $habilidade['recarga'] + 1;
         }
         $estado['eventos'][] = [
@@ -247,7 +236,6 @@ class Motor
         return ['alvo' => $alvo['id'], 'variacao' => $variacao, 'vida' => $alvo['vida'], 'escudo' => $alvo['escudo'], 'efeito' => $efeito, 'desmaiou' => $alvo['vida'] <= 0];
     }
 
-    // O escudo absorve o dano primeiro
     private static function aplicarDano(array &$alvo, int $dano): array
     {
         $absorvido = min($alvo['escudo'], $dano);
@@ -268,7 +256,6 @@ class Motor
 
     private static function fimDoTurno(array &$estado): void
     {
-        // Veneno: ignora o escudo
         $resultados = [];
         foreach ($estado['unidades'] as &$unidade) {
             if ($unidade['vida'] > 0 && $unidade['veneno']) {
@@ -308,7 +295,6 @@ class Motor
         } elseif (!$jogadorVivo) {
             $estado['vencedor'] = 'b';
         } elseif ($estado['turno'] >= self::TURNOS_MAXIMOS) {
-            // Limite de turnos: vence quem tem mais vida restante, em proporção
             $vidaDoJogador = self::proporcaoDeVida($estado, 'a');
             $vidaDoRival = self::proporcaoDeVida($estado, 'b');
             $estado['vencedor'] = $vidaDoJogador > $vidaDoRival ? 'a' : ($vidaDoRival > $vidaDoJogador ? 'b' : 'empate');

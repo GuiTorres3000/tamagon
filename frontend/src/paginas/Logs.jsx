@@ -3,7 +3,6 @@ import { api } from '../api.js';
 import useTitulo from '../componentes/useTitulo.js';
 import Icone from '../componentes/Icone.jsx';
 
-// Últimas linhas de logs/app.log, atualizando sozinha a cada 3 segundos
 export default function Logs() {
   useTitulo('Logs');
   const [linhas, setLinhas] = useState([]);

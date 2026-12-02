@@ -32,7 +32,6 @@ createRoot(document.getElementById('raiz')).render(
       <ProvedorDeSessao>
         <Routes>
           <Route element={<Layout />}>
-            {/* públicas */}
             <Route index element={<Inicio />} />
             <Route path="criaturas" element={<Criaturas />} />
             <Route path="loja" element={<Loja />} />
@@ -43,7 +42,6 @@ createRoot(document.getElementById('raiz')).render(
             <Route path="cadastro" element={<Cadastro />} />
             <Route path="recuperar-senha" element={<RecuperarSenha />} />
             <Route path="redefinir-senha" element={<RedefinirSenha />} />
-            {/* com login */}
             <Route element={<RotaProtegida />}>
               <Route path="perfil" element={<Perfil />} />
               <Route path="carrinho" element={<Carrinho />} />
@@ -52,7 +50,6 @@ createRoot(document.getElementById('raiz')).render(
               <Route path="arenas" element={<Arenas />} />
               <Route path="batalha" element={<Batalha />} />
             </Route>
-            {/* só administrador */}
             <Route element={<RotaProtegida somenteAdmin />}>
               <Route path="admin" element={<Admin />} />
               <Route path="admin/logs" element={<Logs />} />

@@ -1,10 +1,7 @@
-// Criaturas 3D montadas com primitivas (sem arquivos de modelo). Estilo: toon com contorno escuro,
-// igual aos adesivos 2D do site. Cada função devolve um THREE.Group com os pés em y = 0, olhando para +z.
 import * as THREE from 'three';
 
 const TINTA = 0x263026;
 
-// Rampa de 3 tons para o MeshToonMaterial (sombra dura, cara de desenho)
 const GRAD = (() => {
   const t = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 180, 180, 180, 255, 255, 255, 255, 255]), 3, 1);
   t.minFilter = t.magFilter = THREE.NearestFilter;
@@ -15,7 +12,6 @@ const GRAD = (() => {
 const mat = (cor, extra = {}) => new THREE.MeshToonMaterial({ color: cor, gradientMap: GRAD, ...extra });
 const matContorno = new THREE.MeshBasicMaterial({ color: TINTA, side: THREE.BackSide });
 
-// Peça com contorno (casca invertida um pouco maior)
 function peca(geo, cor, { pos = [0, 0, 0], rot = [0, 0, 0], esc = [1, 1, 1], contorno = 0.045, flat = false } = {}) {
   const g = new THREE.Group();
   const m = new THREE.Mesh(geo, mat(cor, flat ? { flatShading: true } : {}));
@@ -36,7 +32,6 @@ const esfera = (r, seg = 32) => new THREE.SphereGeometry(r, seg, Math.round(seg 
 const cone = (r, h, seg = 20) => new THREE.ConeGeometry(r, h, seg);
 const cilindro = (r1, r2, h, seg = 20) => new THREE.CylinderGeometry(r1, r2, h, seg);
 
-// Olhos grandes e brilhantes: o que deixa tudo fofo
 function olhos(g, { y, z, dx = 0.2, r = 0.13, cor = 0xffffff, pupila = TINTA }) {
   for (const s of [-1, 1]) {
     g.add(peca(esfera(r), cor, { pos: [s * dx, y, z], contorno: 0.12 }));
@@ -57,7 +52,6 @@ function sorriso(g, { y, z, r = 0.07 }) {
   g.add(m);
 }
 
-// Raio (símbolo de eletricidade)
 function raio(cor = 0xffd84d, escala = 1) {
   const s = new THREE.Shape();
   [[0.05, 0.5], [-0.2, 0.02], [0.0, 0.02], [-0.08, -0.5], [0.22, 0.08], [0.02, 0.08], [0.15, 0.5]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
@@ -68,7 +62,6 @@ function raio(cor = 0xffd84d, escala = 1) {
   return g;
 }
 
-// Espiral (testa do pato)
 function espiral(cor, raioMax = 0.22, grosso = 0.035) {
   const pts = [];
   for (let i = 0; i <= 80; i++) {
@@ -103,7 +96,6 @@ function nuvem() {
   return g;
 }
 
-// ---------------- Tartaruga (Voltuga e formas) ----------------
 function tartaruga(forma) {
   const cores = {
     base:   { pele: 0x8fd6a0, casco: 0x3fb8af, borda: 0xf3e9c6 },
@@ -114,12 +106,10 @@ function tartaruga(forma) {
   for (const [x, z] of [[-0.42, 0.3], [0.42, 0.3], [-0.42, -0.3], [0.42, -0.3]]) g.add(peca(cilindro(0.13, 0.15, 0.28), cores.pele, { pos: [x, 0.14, z] }));
   g.add(peca(esfera(0.62), cores.borda, { pos: [0, 0.42, 0], esc: [1.05, 0.38, 1.05] }));
   g.add(peca(new THREE.SphereGeometry(0.6, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), cores.casco, { pos: [0, 0.48, -0.02], esc: [1, 0.95, 1] }));
-  // placas do casco
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
     g.add(peca(esfera(0.11, 12), cores.borda, { pos: [Math.cos(a) * 0.36, 0.86, Math.sin(a) * 0.36], esc: [1, 0.35, 1], contorno: 0 }));
   }
-  // cabeça
   const cab = new THREE.Group();
   cab.add(peca(esfera(0.36), cores.pele));
   olhos(cab, { y: 0.06, z: 0.27, dx: 0.14, r: 0.1 });
@@ -157,7 +147,6 @@ function tartaruga(forma) {
   return g;
 }
 
-// ---------------- Macaco (Macaquito e formas) ----------------
 function macaco(forma) {
   const cores = {
     base:  { pelo: 0xc98a4b, rosto: 0xf3d6b0 },
@@ -170,10 +159,8 @@ function macaco(forma) {
   g.add(peca(esfera(0.42), cores.pelo, { pos: [0, 0.52, 0], esc: [larg, 1, 0.9] }));
   g.add(peca(esfera(0.28), cores.rosto, { pos: [0, 0.48, 0.24], esc: [1, 1.05, 0.6], contorno: 0 }));
   for (const s of [-1, 1]) g.add(peca(esfera(0.11, 16), cores.pelo, { pos: [s * 0.42 * larg, 0.5, 0.12], esc: [0.9, 1.4, 0.9] }));
-  // rabo enrolado
   const rabo = peca(new THREE.TorusGeometry(0.22, 0.05, 10, 30, Math.PI * 1.5), cores.pelo, { pos: [0.22, 0.55, -0.42], rot: [0, Math.PI / 2, 0.4], contorno: 0.12 });
   g.add(rabo);
-  // cabeça
   const cab = new THREE.Group();
   cab.add(peca(esfera(0.42), cores.pelo));
   cab.add(peca(esfera(0.3), cores.rosto, { pos: [0, -0.05, 0.2], esc: [1.1, 0.95, 0.75], contorno: 0 }));
@@ -201,7 +188,6 @@ function macaco(forma) {
   return g;
 }
 
-// ---------------- Foca (Topeta e formas) ----------------
 function topete(cor) {
   const g = new THREE.Group();
   [[-0.08, 0.0, -0.35], [0.0, 0.06, 0], [0.08, 0.0, 0.35]].forEach(([x, y, rz]) => g.add(peca(cone(0.08, 0.32, 16), cor, { pos: [x, y + 0.12, 0.05], rot: [0.55, 0, rz] })));
@@ -219,15 +205,12 @@ function foca(forma) {
   g.add(peca(esfera(grande ? 0.72 : 0.55), cores.corpo, { pos: [0, grande ? 0.62 : 0.5, 0], esc: grande ? [1.15, 0.88, 1.15] : [1, 1.05, 1.1] }));
   g.add(peca(esfera(grande ? 0.5 : 0.38), cores.barriga, { pos: [0, grande ? 0.5 : 0.42, grande ? 0.5 : 0.36], esc: [1, 1, 0.5], contorno: 0 }));
   if (!grande) for (const s of [-1, 1]) g.add(peca(esfera(0.16, 16), cores.corpo, { pos: [s * 0.52, 0.32, 0.18], rot: [0, 0, s * 0.9], esc: [0.5, 1.2, 0.8] }));
-  // cauda
   if (grande) {
     for (const s of [-1, 1]) g.add(peca(esfera(0.2, 16), cores.corpo, { pos: [s * 0.2, 0.5, -0.86], rot: [0.3, 0, s * 0.6], esc: [1.3, 0.3, 0.8] }));
-    // jato d'água
     [[0, 1.58, 0.05, 0.08], [-0.1, 1.72, 0.05, 0.06], [0.1, 1.72, 0.05, 0.06]].forEach(([x, y, z, r]) => g.add(peca(esfera(r, 14), 0x9fd8ff, { pos: [x, y, z], esc: [0.8, 1.2, 0.8], contorno: 0.1 })));
   } else {
     g.add(peca(esfera(0.16, 16), cores.corpo, { pos: [0, 0.12, -0.5], esc: [1.6, 0.4, 0.8] }));
   }
-  // rosto
   const cab = new THREE.Group();
   if (!grande) cab.add(peca(esfera(0.38), cores.corpo));
   olhos(cab, { y: 0.08, z: grande ? 0.0 : 0.3, dx: 0.15, r: 0.1 });
@@ -249,14 +232,12 @@ function foca(forma) {
       asa.userData.asa = s;
       g.add(asa);
     }
-    // óculos de aviador na testa
     cab.add(peca(new THREE.TorusGeometry(0.07, 0.025, 8, 20), 0x8a5a2b, { pos: [-0.12, 0.24, 0.26], contorno: 0 }));
     cab.add(peca(new THREE.TorusGeometry(0.07, 0.025, 8, 20), 0x8a5a2b, { pos: [0.12, 0.24, 0.26], contorno: 0 }));
   }
   return g;
 }
 
-// ---------------- Pato (Patocó e formas) ----------------
 function pato(forma) {
   const cores = {
     base:     { corpo: 0xf2c94c, bico: 0xf28c38, espiral: 0x8e5cb8 },
@@ -312,7 +293,6 @@ export function criarModelo(chave) {
   const corpo = fab();
   corpo.name = 'corpo';
   raiz.add(corpo);
-  // sombra no chão
   const sombra = new THREE.Mesh(new THREE.CircleGeometry(0.62, 32), new THREE.MeshBasicMaterial({ color: TINTA, transparent: true, opacity: 0.18, depthWrite: false }));
   sombra.rotation.x = -Math.PI / 2;
   sombra.position.y = 0.002;

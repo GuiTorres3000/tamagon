@@ -9,6 +9,9 @@ class UsuarioController
     public function executar(string $comando): void
     {
         $idDoUsuario = Sessao::exigirLogin();
+        if ($comando === 'foto') {
+            $this->mostrarFoto($idDoUsuario);
+        }
         Sessao::exigirEscrita();
         match ($comando) {
             'atualizarNome' => $this->atualizarNome($idDoUsuario),
@@ -24,7 +27,6 @@ class UsuarioController
         Resposta::sucesso(['usuario' => Usuario::dadosPublicos(Usuario::buscarPorId($idDoUsuario))]);
     }
 
-    // A foto é salva em arquivo, em uploads/, com nome aleatório
     private function atualizarFoto(int $idDoUsuario): void
     {
         $arquivo = $_FILES['foto'] ?? null;
@@ -34,21 +36,38 @@ class UsuarioController
         if ($arquivo['size'] > self::TAMANHO_MAXIMO_DA_FOTO) {
             throw ValidacaoException::com('Imagem maior que 2 MB.', 'foto');
         }
-        // Confere o conteúdo real do arquivo, não a extensão nem o tipo informado pelo navegador
         $tipoReal = (new finfo(FILEINFO_MIME_TYPE))->file($arquivo['tmp_name']);
         $dimensoes = @getimagesize($arquivo['tmp_name']);
         if (!isset(self::EXTENSAO_POR_TIPO[$tipoReal]) || !$dimensoes || $dimensoes[0] > 4000 || $dimensoes[1] > 4000) {
             throw ValidacaoException::com('Use uma imagem JPG, PNG ou WebP de até 4000 x 4000 px.', 'foto');
         }
 
-        $nomeDoArquivo = bin2hex(random_bytes(12)) . '.' . self::EXTENSAO_POR_TIPO[$tipoReal];
-        move_uploaded_file($arquivo['tmp_name'], RAIZ_DO_PROJETO . '/uploads/' . $nomeDoArquivo);
-        $fotoAnterior = Usuario::atualizarFoto($idDoUsuario, $nomeDoArquivo);
-        if ($fotoAnterior && preg_match('/^[a-f0-9]{24}\.(jpg|png|webp)$/', $fotoAnterior)) {
-            @unlink(RAIZ_DO_PROJETO . '/uploads/' . $fotoAnterior);
+        if (Config::guardaNoBanco()) {
+            Usuario::atualizarFotoNoBanco($idDoUsuario, file_get_contents($arquivo['tmp_name']), $tipoReal);
+            Log::registrar('foto de perfil atualizada (banco)');
+        } else {
+            $nomeDoArquivo = bin2hex(random_bytes(12)) . '.' . self::EXTENSAO_POR_TIPO[$tipoReal];
+            move_uploaded_file($arquivo['tmp_name'], RAIZ_DO_PROJETO . '/uploads/' . $nomeDoArquivo);
+            $fotoAnterior = Usuario::atualizarFoto($idDoUsuario, $nomeDoArquivo);
+            if ($fotoAnterior && preg_match('/^[a-f0-9]{24}\.(jpg|png|webp)$/', $fotoAnterior)) {
+                @unlink(RAIZ_DO_PROJETO . '/uploads/' . $fotoAnterior);
+            }
+            Log::registrar("foto de perfil atualizada ($nomeDoArquivo)");
         }
-        Log::registrar("foto de perfil atualizada ($nomeDoArquivo)");
         Resposta::sucesso(['usuario' => Usuario::dadosPublicos(Usuario::buscarPorId($idDoUsuario))]);
+    }
+
+    private function mostrarFoto(int $idDoUsuario): void
+    {
+        $foto = Usuario::fotoNoBanco($idDoUsuario);
+        if (!$foto || !isset(self::EXTENSAO_POR_TIPO[$foto['foto_tipo']])) {
+            Resposta::erro(404, 'Sem foto.');
+        }
+        header('Content-Type: ' . $foto['foto_tipo']);
+        header('Cache-Control: private, max-age=86400');
+        header('X-Content-Type-Options: nosniff');
+        echo $foto['foto_dados'];
+        exit;
     }
 }
 

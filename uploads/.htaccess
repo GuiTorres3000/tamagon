@@ -1,4 +1,3 @@
-# Uploads nunca executam código
 <IfModule mod_php.c>
   php_flag engine off
 </IfModule>

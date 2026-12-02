@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Gera sql/tamagon.sql (DDL + seed). Rodar: python3 gen_sql.py"""
-
 def q(v):
     if v is None:
         return "NULL"
@@ -8,20 +5,20 @@ def q(v):
         return str(v)
     return "'" + str(v).replace("\\", "\\\\").replace("'", "''") + "'"
 
-DDL = """-- Tamagon: banco de dados (MySQL 8)
--- Importe em um banco já criado (ex.: pelo phpMyAdmin > Importar).
+DDL = """
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS mensagens, pedido_itens, pedidos, criatura_habilidades, criaturas, habilidades, itens, especies, usuarios;
+DROP TABLE IF EXISTS logs, sessoes, mensagens, pedido_itens, pedidos, criatura_habilidades, criaturas, habilidades, itens, especies, usuarios;
 SET FOREIGN_KEY_CHECKS = 1;
 
--- 1) usuarios (cadastro simples)
 CREATE TABLE usuarios (
   id_usuario        INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nome              VARCHAR(60)  NOT NULL,
   email             VARCHAR(120) NOT NULL,
   senha_hash        VARCHAR(255) NOT NULL,
   foto              VARCHAR(80)  NULL,
+  foto_dados        MEDIUMBLOB   NULL,
+  foto_tipo         VARCHAR(20)  NULL,
   papel             ENUM('jogador','admin') NOT NULL DEFAULT 'jogador',
   moedas            INT UNSIGNED NOT NULL DEFAULT 0,
   arena_max         TINYINT UNSIGNED NOT NULL DEFAULT 0,
@@ -37,7 +34,6 @@ CREATE TABLE usuarios (
   UNIQUE KEY uq_usuarios_codigo (codigo_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2) especies (cadastro simples). Cada espécie evolui para uma de duas formas (forma1 = ramo 1, forma2 = ramo 2)
 CREATE TABLE especies (
   id_especie        INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nome              VARCHAR(40)  NOT NULL,
@@ -66,7 +62,6 @@ CREATE TABLE especies (
   CONSTRAINT fk_especies_parceiro FOREIGN KEY (combo_parceiro) REFERENCES especies (id_especie) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3) itens (cadastro simples)
 CREATE TABLE itens (
   id_item           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nome              VARCHAR(40)  NOT NULL,
@@ -80,8 +75,6 @@ CREATE TABLE itens (
   PRIMARY KEY (id_item)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4) habilidades (cadastro simples; nós da árvore de evolução de cada espécie)
---    ramo 0 = assinatura (vem pronta); ramos 1 e 2 são excludentes entre si.
 CREATE TABLE habilidades (
   id_habilidade     INT UNSIGNED NOT NULL AUTO_INCREMENT,
   id_especie        INT UNSIGNED NOT NULL,
@@ -103,7 +96,6 @@ CREATE TABLE habilidades (
   CONSTRAINT fk_habilidades_req FOREIGN KEY (id_requisito) REFERENCES habilidades (id_habilidade) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5) criaturas (1..n: um usuário tem várias criaturas; cada uma pertence a uma espécie)
 CREATE TABLE criaturas (
   id_criatura       INT UNSIGNED NOT NULL AUTO_INCREMENT,
   id_usuario        INT UNSIGNED NOT NULL,
@@ -125,7 +117,6 @@ CREATE TABLE criaturas (
   CONSTRAINT fk_criaturas_especie FOREIGN KEY (id_especie) REFERENCES especies (id_especie)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6) criatura_habilidades (n..n: criaturas x habilidades desbloqueadas)
 CREATE TABLE criatura_habilidades (
   id_criatura       INT UNSIGNED NOT NULL,
   id_habilidade     INT UNSIGNED NOT NULL,
@@ -136,7 +127,6 @@ CREATE TABLE criatura_habilidades (
   CONSTRAINT fk_ch_habilidade FOREIGN KEY (id_habilidade) REFERENCES habilidades (id_habilidade) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 7) pedidos (carrinho e compras; 1..n com usuarios)
 CREATE TABLE pedidos (
   id_pedido         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   id_usuario        INT UNSIGNED NOT NULL,
@@ -149,7 +139,6 @@ CREATE TABLE pedidos (
   CONSTRAINT fk_pedidos_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios (id_usuario) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 8) pedido_itens (n..n: pedidos x itens; 'usada' controla o estoque do jogador)
 CREATE TABLE pedido_itens (
   id_pedido         INT UNSIGNED NOT NULL,
   id_item           INT UNSIGNED NOT NULL,
@@ -162,7 +151,6 @@ CREATE TABLE pedido_itens (
   CONSTRAINT fk_pi_item FOREIGN KEY (id_item) REFERENCES itens (id_item)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 9) mensagens (1..n com criaturas: a conversa entre o dono e a criatura; é a "memória" dela)
 CREATE TABLE mensagens (
   id_mensagem       INT UNSIGNED NOT NULL AUTO_INCREMENT,
   id_criatura       INT UNSIGNED NOT NULL,
@@ -175,11 +163,22 @@ CREATE TABLE mensagens (
   CONSTRAINT fk_mensagens_criatura FOREIGN KEY (id_criatura) REFERENCES criaturas (id_criatura) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE sessoes (
+  id_sessao         VARCHAR(128) NOT NULL,
+  dados             MEDIUMTEXT   NOT NULL,
+  atualizada_em     INT UNSIGNED NOT NULL,
+  PRIMARY KEY (id_sessao),
+  KEY ix_sessoes_atualizada (atualizada_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE logs (
+  id_log            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  linha             VARCHAR(600) NOT NULL,
+  PRIMARY KEY (id_log)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 """
 
-# ----- espécies -----
-# (id, nome, slug, descricao, papel, cor, vida, atk, vel, combo_nome, combo_desc, gatilho, parceiro, tipo, mult,
-#  forma1_nome, forma1_slug, forma2_nome, forma2_slug)
 ESPECIES = [
     (1, "Voltuga", "voltuga",
      "Tartaruguinha com um raio na cabeça. Lenta, carregada de estática e muito difícil de derrubar.",
@@ -207,10 +206,6 @@ ESPECIES = [
      "Pato Psíquico", "psiquico", "Pato Coral", "coral"),
 ]
 
-# ----- habilidades por espécie -----
-# raiz: (nome, desc, efeito, alvo, valor, recarga)
-# ramo: (t1(nome,desc,stat,valor), t2(nome,desc,efeito,alvo,valor,recarga), t3(nome,desc,valor))
-# Liberar o tier 1 de um ramo evolui a criatura para a forma daquele ramo.
 HAB = {
  1: dict(raiz=("Casco Elétrico", "Atrai os ataques por 2 turnos e ganha escudo.", "provocar", "si", 3.0, 1),
          r1=(("Relógio Interno", "Evolui para Tartaruga do Tempo. Velocidade +60%.", "velocidade", 0.60),
@@ -252,7 +247,6 @@ ITENS = [
 ]
 
 out = [DDL]
-out.append("-- ---------- Dados iniciais ----------")
 out.append("SET FOREIGN_KEY_CHECKS = 0;")
 
 out.append("INSERT INTO especies (id_especie, nome, slug, descricao, papel, cor, imagem, vida_base, ataque_base, velocidade_base, preco_adocao, combo_nome, combo_descricao, combo_gatilho, combo_parceiro, combo_tipo, combo_mult, forma1_nome, forma1_slug, forma2_nome, forma2_slug) VALUES")

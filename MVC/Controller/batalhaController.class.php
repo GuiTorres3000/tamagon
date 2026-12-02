@@ -55,7 +55,6 @@ class BatalhaController
         Resposta::sucesso(['batalha' => Batalha::iniciarContraAmigo($idDoUsuario, $dados['codigo'])]);
     }
 
-    // Só repassa ordens das criaturas do jogador (a0, a1, a2). O Motor valida cada uma.
     private function jogarTurno(int $idDoUsuario): void
     {
         Sessao::exigirEscrita();

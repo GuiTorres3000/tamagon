@@ -1,5 +1,4 @@
 <?php
-// Carrega cada classe do arquivo "nomedaclasse.class.php" na primeira vez que ela é usada.
 require_once __DIR__ . '/Classes/crud.trait.php';
 
 spl_autoload_register(function (string $nomeDaClasse) {

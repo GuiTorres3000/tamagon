@@ -1,4 +1,3 @@
-# Tamagon (Apache / Locaweb)
 Options -Indexes
 DirectoryIndex index.php
 
@@ -6,8 +5,6 @@ DirectoryIndex index.php
   Require all denied
 </FilesMatch>
 
-# Arquivos que existem (API, imagens, app compilado) são servidos direto.
-# Qualquer outra URL (/criaturas, /loja, /detalhe/especie/1...) vai para o index.php, que entrega o React.
 RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [L]

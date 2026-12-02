@@ -1,5 +1,4 @@
 <?php
-// Carrinho e compras (pedidos x itens). O estoque do jogador = itens de pedidos pagos menos os já usados.
 class Pedido
 {
     const QUANTIDADE_MAXIMA = 99;
@@ -22,7 +21,6 @@ class Pedido
         Conexao::executar('UPDATE pedidos SET total = (SELECT COALESCE(SUM(quantidade * preco_unit), 0) FROM pedido_itens WHERE id_pedido = ?) WHERE id_pedido = ?', [$idPedido, $idPedido]);
     }
 
-    // Itens do carrinho, sempre com o preço atual do catálogo
     public static function carrinho(int $idUsuario): array
     {
         $idPedido = self::idDoCarrinho($idUsuario, false);
@@ -62,7 +60,6 @@ class Pedido
         });
     }
 
-    // Quantidade 0 remove o item do carrinho
     public static function alterarQuantidade(int $idUsuario, int $idItem, int $quantidade): void
     {
         $idPedido = self::idDoCarrinho($idUsuario, false);
@@ -77,7 +74,6 @@ class Pedido
         self::recalcularTotal($idPedido);
     }
 
-    // Paga com moedas. A linha do usuário fica travada (FOR UPDATE) para não gastar duas vezes.
     public static function finalizarCompra(int $idUsuario): array
     {
         return Conexao::emTransacao(function () use ($idUsuario) {
@@ -88,7 +84,6 @@ class Pedido
                 throw ValidacaoException::com('Seu carrinho está vazio.');
             }
 
-            // O preço sempre vem do catálogo, nunca do navegador
             Conexao::executar('UPDATE pedido_itens pi JOIN itens i USING (id_item) SET pi.preco_unit = i.preco WHERE pi.id_pedido = ?', [$idPedido]);
             self::recalcularTotal($idPedido);
             $total = (int)Conexao::executar('SELECT total FROM pedidos WHERE id_pedido = ?', [$idPedido])->fetchColumn();
@@ -117,7 +112,6 @@ class Pedido
         );
     }
 
-    // Gasta 1 unidade do estoque. Use dentro de uma transação.
     public static function consumirDoEstoque(int $idUsuario, int $idItem): bool
     {
         $linha = Conexao::buscarUm(
@@ -133,7 +127,6 @@ class Pedido
         return true;
     }
 
-    // Kit inicial: um pedido já pago, de valor zero
     public static function darPresente(int $idUsuario, array $quantidadePorNomeDoItem): void
     {
         Conexao::executar("INSERT INTO pedidos (id_usuario, status, total, pago_em) VALUES (?, 'pago', 0, NOW())", [$idUsuario]);

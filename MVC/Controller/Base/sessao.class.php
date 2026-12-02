@@ -1,13 +1,16 @@
 <?php
-// Sessão do usuário, permissões e proteção CSRF.
 class Sessao
 {
-    private const TEMPO_MAXIMO_PARADO = 7200; // 2 horas
+    private const TEMPO_MAXIMO_PARADO = 7200;
 
     public static function iniciar(): void
     {
         $usandoHttps = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
         ini_set('session.use_strict_mode', '1');
+        if (Config::guardaNoBanco()) {
+            ini_set('session.gc_maxlifetime', (string)self::TEMPO_MAXIMO_PARADO);
+            session_set_save_handler(new SessaoNoBanco(), true);
+        }
         session_name('TAMAGON');
         session_set_cookie_params(['path' => '/', 'secure' => $usandoHttps, 'httponly' => true, 'samesite' => 'Lax']);
         session_start();
@@ -22,7 +25,7 @@ class Sessao
 
     public static function entrar(array $usuario): void
     {
-        session_regenerate_id(true); // evita fixação de sessão
+        session_regenerate_id(true);
         $_SESSION['id_usuario'] = (int)$usuario['id_usuario'];
         $_SESSION['papel'] = $usuario['papel'];
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
@@ -64,7 +67,6 @@ class Sessao
         return $idDoUsuario;
     }
 
-    // Toda ação que altera dados: só POST e com o token CSRF da sessão
     public static function exigirEscrita(): void
     {
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -77,7 +79,6 @@ class Sessao
         }
     }
 
-    // Limite simples por sessão: no máximo $maximo usos a cada $segundos
     public static function dentroDoLimite(string $acao, int $maximo, int $segundos): bool
     {
         $agora = time();

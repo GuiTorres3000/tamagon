@@ -6,3 +6,6 @@ uploads/*
 frontend/node_modules/
 *.zip
 ACESSO-LOCAL.txt
+
+.vercel
+.env*
